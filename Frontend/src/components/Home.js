@@ -1,9 +1,19 @@
 import React from "react";
 
 const Home = () => {
+  // Get current date
+  const today = new Date();
+
+  // Format  (e.g., 26 November 2025)
+  const formattedDate = today.toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
   return (
     <div className="container my-5">
-      {/* Hero Section */}
+      {}
       <section className="bg-light text-dark p-5 rounded-3 mb-5 shadow-lg">
         <div className="d-flex align-items-center justify-content-center gap-3 flex-wrap">
           <h1 className="fw-bold display-4 mb-0 text-center">
@@ -20,9 +30,14 @@ const Home = () => {
         <p className="lead mt-3 text-center">
           Your one-stop portal for the latest news across the globe.
         </p>
+
+        {}
+        <p className="text-center text-muted mt-2">
+           Today’s Date: <strong>{formattedDate}</strong>
+        </p>
       </section>
 
-      {/* Summary Section */}
+      {}
       <section className="mb-5">
         <div className="card shadow-sm border-0 rounded-4">
           <div className="card-body p-4">
@@ -67,7 +82,7 @@ const Home = () => {
           <div className="card-body p-4">
             <h2 className="card-title fw-bold text-secondary mb-3">Contact Us</h2>
             <p className="card-text fs-6">
-              📧 <strong>Email:</strong> support@globalpoint.com
+               <strong>Email:</strong> support@globalpoint.com
             </p>
             <address className="card-text fs-6 mb-0">
               <strong>Address:</strong> <br />

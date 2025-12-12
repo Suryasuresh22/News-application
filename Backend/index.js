@@ -2,7 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const axios = require("axios");
-require("dotenv").config();   // ✅ load .env file
+require("dotenv").config(); // load .env file
 
 const app = express();
 app.use(express.json());
@@ -12,11 +12,12 @@ app.use(cors());
 const SignupModel = require("./models/Signup");
 const NewsModel = require("./models/news");
 
-// ✅ Connect to MongoDB Atlas using .env
-mongoose.connect(process.env.MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
+// ------------------- DATABASE CONNECTION -------------------
+mongoose
+  .connect(process.env.MONGODB_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
   .then(() => console.log("✅ Connected to MongoDB Atlas"))
   .catch((err) => console.error("❌ DB connection error:", err.message));
 
@@ -39,7 +40,7 @@ app.post("/api/signup", async (req, res) => {
     await SignupModel.create({ fname, lname, email, password });
     res.status(201).json({ message: "Signup successful" });
   } catch (error) {
-    console.error("❌ Signup error:", error.message);
+    console.error("Signup error:", error.message);
     res.status(500).json({ error: "Server error during signup" });
   }
 });
@@ -64,33 +65,110 @@ app.post("/api/signin", async (req, res) => {
 
     res.status(200).json({ message: "Signin successful" });
   } catch (error) {
-    console.error("❌ Signin error:", error.message);
+    console.error("Signin error:", error.message);
     res.status(500).json({ error: "Server error during signin" });
   }
 });
 
-// ------------------- NEWS ROUTE -------------------
+// ------------------- NEWS ROUTES -------------------
 
-// Fetch news (from DB or API)
+// Sample fallback news data
+const sampleNews = [
+  {
+    title: "Breaking News: New Technology Released",
+    summary:
+      "A groundbreaking new technology has been released that will revolutionize the industry.",
+    image: "https://via.placeholder.com/300x200?text=News+1",
+    url: "https://example.com/news1",
+  },
+  {
+    title: "Global Market Reaches New Heights",
+    summary:
+      "Financial markets around the world have reached unprecedented levels this quarter.",
+    image: "https://via.placeholder.com/300x200?text=News+2",
+    url: "https://example.com/news2",
+  },
+  {
+    title: "Climate Initiative Gains Support",
+    summary:
+      "International climate initiatives are gaining widespread support from world leaders.",
+    image: "https://via.placeholder.com/300x200?text=News+3",
+    url: "https://example.com/news3",
+  },
+  {
+    title: "Sports: Championship Finals Tonight",
+    summary:
+      "The championship finals are happening tonight. Here's what you need to know.",
+    image: "https://via.placeholder.com/300x200?text=News+4",
+    url: "https://example.com/news4",
+  },
+  {
+    title: "Science Breakthrough in Medical Research",
+    summary:
+      "Researchers have made a major breakthrough in treating a common disease.",
+    image: "https://via.placeholder.com/300x200?text=News+5",
+    url: "https://example.com/news5",
+  },
+];
+
+// General News Route (with optional category)
 app.get("/api/news/:category?", async (req, res) => {
   const category = req.params.category || "general";
   try {
-    // Example: fetch from external API (uncomment if needed)
-    /*
-    const response = await axios.get(
-      `https://newsapi.org/v2/top-headlines?country=in&category=${category}&apiKey=${process.env.NEWS_API_KEY}`
-    );
-    return res.json(response.data.articles);
-    */
-
-    // ✅ Fetch news from MongoDB
+    // Try fetching news from MongoDB first
     const newsFromDB = await NewsModel.find(
       category === "general" ? {} : { category }
     );
-    res.json(newsFromDB);
+
+    if (newsFromDB && newsFromDB.length > 0) {
+      return res.json(newsFromDB);
+    }
+
+    // If DB is empty, fetch from external NewsAPI
+    if (process.env.NEWS_API_KEY) {
+      try {
+        const response = await axios.get(
+          `https://newsapi.org/v2/top-headlines?country=us&category=${category}&apiKey=${process.env.NEWS_API_KEY}`
+        );
+        if (response.data && response.data.articles) {
+          const transformedArticles = response.data.articles.map((article) => ({
+            title: article.title,
+            summary: article.description || "",
+            image: article.urlToImage || "",
+            url: article.url,
+          }));
+          return res.json(transformedArticles);
+        }
+      } catch (apiError) {
+        console.warn("NewsAPI fetch failed:", apiError.message);
+      }
+    }
+
+    // Fallback to sample news
+    console.log("Returning sample news data");
+    res.json(sampleNews);
   } catch (error) {
-    console.error("❌ News fetch error:", error.message);
+    console.error("News fetch error:", error.message);
     res.status(500).json({ error: "Failed to fetch news" });
+  }
+});
+
+// Latest News Route (returns latest 10 articles)
+app.get("/api/latest-news", async (req, res) => {
+  try {
+    const newsFromDB = await NewsModel.find()
+      .sort({ createdAt: -1 })
+      .limit(10);
+
+    if (newsFromDB && newsFromDB.length > 0) {
+      return res.json(newsFromDB);
+    }
+
+    // Fallback to sample news if DB empty
+    res.json(sampleNews);
+  } catch (error) {
+    console.error("Latest news fetch error:", error.message);
+    res.status(500).json({ error: "Failed to fetch latest news" });
   }
 });
 
@@ -99,7 +177,7 @@ app.get("/", (req, res) => {
   res.json({ message: "Welcome to the News API" });
 });
 
-// ✅ Start server using PORT from .env (fallback to 4000)
+// ------------------- START SERVER -------------------
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);

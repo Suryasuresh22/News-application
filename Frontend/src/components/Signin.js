@@ -1,15 +1,12 @@
-
-
-
-
 import React, { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 
 const Signin = ({ onSignIn }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,29 +16,29 @@ const Signin = ({ onSignIn }) => {
       return;
     }
 
-    console.log("Sending signin request:", { email, password });
-
     try {
       const res = await axios.post("http://localhost:4000/api/signin", {
         email,
         password,
       });
 
-      console.log("Returned data:", res.data);
-
-      console.log("Returned data:", res.data);
-
       if (res.data.message === "Signin successful") {
         if (onSignIn) {
           onSignIn();
         }
-        navigate("/news");
+
+        // ✅ Redirect to the page the user originally wanted (default: /latest-news)
+        const redirectPath = location.state?.from || "/latest-news";
+        navigate(redirectPath);
       } else {
         alert(res.data.error || "Invalid credentials. Please try again.");
       }
-      } catch (error) {
+    } catch (error) {
       console.error("Signin error:", error.response?.data || error.message);
-      alert(error.response?.data?.error || "Signin failed. Please check your server or credentials.");
+      alert(
+        error.response?.data?.error ||
+          "Signin failed. Please check your server or credentials."
+      );
     }
   };
 
@@ -107,11 +104,11 @@ const Signin = ({ onSignIn }) => {
                     </div>
                   </div>
                 </form>
+
                 <div className="text-center mt-3">
                   <p>
                     Don&apos;t have an account yet?{" "}
-                    <Link to="/signup" className=" 
-link-primary">
+                    <Link to="/signup" className="link-primary">
                       Sign Up
                     </Link>
                   </p>

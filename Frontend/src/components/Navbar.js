@@ -7,10 +7,11 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
 
   const [showModal, setShowModal] = useState(false);
 
+  // ✅ Corrected: navigate to /latest-news when authenticated
   const handleNewsClick = (event) => {
     event.preventDefault();
     if (isAuthenticated) {
-      navigate("/news");
+      navigate("/latest-news");
     } else {
       setShowModal(true);
     }
@@ -25,70 +26,77 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
     navigate("/"); // Navigate back to home page
   };
 
-    // Render full navbar on the Home page regardless of authentication status
-    if (location.pathname === "/") {
-      return (
-        <>
-          <nav className="navbar navbar-expand-lg bg-body-tertiary">
-            <div className="container-fluid">
-              <a className="navbar-brand" href="/">
-                GlobalPoint News
-              </a>
-              <button
-                className="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent"
-                aria-expanded="false"
-                aria-label="Toggle navigation"
-              >
-                <span className="navbar-toggler-icon"></span>
-              </button>
-              <div className="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
-                <ul className="navbar-nav mb-2 mb-lg-0 d-flex align-items-center gap-3">
+  // Render full navbar on the Home page regardless of authentication status
+  if (location.pathname === "/") {
+    return (
+      <>
+        <nav className="navbar navbar-expand-lg bg-body-tertiary">
+          <div className="container-fluid">
+            <a className="navbar-brand" href="/">
+              GlobalPoint News
+            </a>
+            <button
+              className="navbar-toggler"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarSupportedContent"
+              aria-controls="navbarSupportedContent"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span className="navbar-toggler-icon"></span>
+            </button>
+            <div
+              className="collapse navbar-collapse justify-content-end"
+              id="navbarSupportedContent"
+            >
+              <ul className="navbar-nav mb-2 mb-lg-0 d-flex align-items-center gap-3">
+                <li className="nav-item">
+                  <a
+                    className="nav-link active"
+                    aria-current="page"
+                    href="/"
+                  >
+                    Home
+                  </a>
+                </li>
+                <li className="nav-item">
+                  <a href="/news" className="nav-link">
+                    News
+                  </a>
+                </li>
+                {/* ✅ Corrected Latest News link */}
+                <li className="nav-item">
+                  <a
+                    className="nav-link"
+                    href="/latest-news"
+                    onClick={handleNewsClick}
+                  >
+                    Latest News
+                  </a>
+                </li>
+                <li className="nav-item">
+                  <a className="nav-link" href="/signin">
+                    Signin
+                  </a>
+                </li>
+                {isAuthenticated && (
                   <li className="nav-item">
-                    <a className="nav-link active" aria-current="page" href="/">
-                      Home
-                    </a>
+                    <button
+                      className="btn btn-outline-danger btn-sm"
+                      onClick={() => {
+                        onLogout();
+                        navigate("/");
+                      }}
+                    >
+                      Logout
+                    </button>
                   </li>
-                  <li className="nav-item">
-                    <a href="/news" className="nav-link" onClick={handleNewsClick}>
-                      News
-                    </a>
-                  </li>
-                  <li className="nav-item">
-                    <a className="nav-link" href="/latest-news">
-                      Latest News
-                    </a>
-                  </li>
-                  <li className="nav-item">
-                    <a className="nav-link" href="/signin">
-                      Signin
-                    </a>
-                  </li>
-                  <li className="nav-item">
-                    <a className="nav-link" href="/signup">
-                      Register
-                    </a>
-                  </li>
-                  {isAuthenticated && (
-                    <li className="nav-item">
-                      <button
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={() => {
-                          onLogout();
-                          navigate("/");
-                        }}
-                      >
-                        Logout
-                      </button>
-                    </li>
-                  )}
-                </ul>
-              </div>
+                )}
+              </ul>
             </div>
-          </nav>
+          </div>
+        </nav>
 
         {showModal && (
           <div
@@ -114,8 +122,7 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
                 padding: "1rem",
                 backgroundColor: "white",
                 borderRadius: "0.3rem",
-                boxShadow:
-                  "0 3px 9px rgba(0, 0, 0, 0.5)",
+                boxShadow: "0 3px 9px rgba(0, 0, 0, 0.5)",
               }}
             >
               <div className="modal-content">
@@ -158,7 +165,6 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
 
   // Existing navbar for authenticated users
   if (isAuthenticated) {
-    // Show back arrow only when authenticated
     return (
       <nav className="navbar navbar-expand-lg bg-body-tertiary">
         <div className="container-fluid d-flex align-items-center">
@@ -175,7 +181,7 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
               cursor: "pointer",
             }}
           >
-            &#8592; {/* Left arrow unicode */}
+            &#8592;
           </button>
           <a className="navbar-brand" href="/">
             GlobalPoint News
@@ -204,26 +210,42 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
           >
             <span className="navbar-toggler-icon"></span>
           </button>
-          <div className="collapse navbar-collapse" id="navbarSupportedContent">
+          <div
+            className="collapse navbar-collapse"
+            id="navbarSupportedContent"
+          >
             <ul className="navbar-nav me-auto mb-2 mb-lg-0">
               <li className="nav-item">
-                <a className="nav-link active" aria-current="page" href="/">
+                <a
+                  className="nav-link active"
+                  aria-current="page"
+                  href="/"
+                >
                   Home
                 </a>
               </li>
               <li className="nav-item">
-                <a href="/news" className="nav-link" onClick={handleNewsClick}>
+                <a
+                  href="/news"
+                  className="nav-link"
+                  onClick={handleNewsClick}
+                >
                   News
+                </a>
+              </li>
+              {/* ✅ Corrected Latest News link */}
+              <li className="nav-item">
+                <a
+                  className="nav-link"
+                  href="/latest-news"
+                  onClick={handleNewsClick}
+                >
+                  Latest News
                 </a>
               </li>
               <li className="nav-item">
                 <a className="nav-link" href="/signin">
                   Signin
-                </a>
-              </li>
-              <li className="nav-item">
-                <a className="nav-link" href="/signup">
-                  Register
                 </a>
               </li>
             </ul>
@@ -255,8 +277,7 @@ const Navbar = ({ isAuthenticated, onLogout }) => {
               padding: "1rem",
               backgroundColor: "white",
               borderRadius: "0.3rem",
-              boxShadow:
-                "0 3px 9px rgba(0, 0, 0, 0.5)",
+              boxShadow: "0 3px 9px rgba(0, 0, 0, 0.5)",
             }}
           >
             <div className="modal-content">

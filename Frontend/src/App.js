@@ -6,14 +6,20 @@ import Signup from "./components/Signup";
 import Signin from "./components/Signin";
 import Footer from "./components/Footer";
 import LatestNews from "./components/LatestNews";
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate,useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 
 // ProtectedRoute component to restrict access based on auth
 const ProtectedRoute = ({ isAuthenticated, children }) => {
+  const location = useLocation();
+
+  
+
   if (!isAuthenticated) {
-    return <Navigate to="/signin" replace />;
+    // ✅ Redirect to signin and remember the page user wanted
+    return <Navigate to="/signin" state={{ from: location.pathname }} replace />;
   }
+
   return children;
 };
 
@@ -44,18 +50,23 @@ function App() {
         <Navbar isAuthenticated={isAuthenticated} onLogout={handleLogout} />
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
+
           <Route path="/signin" element={<Signin onSignIn={handleSignIn} />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/home" element={<Home />} />
+
+          <Route path="/news" element={<News />} />
+
+          {/* Single protected route for Latest News (remove duplicates) */}
+          
           <Route
-            path="/news"
+            path="/latest-news"
             element={
               <ProtectedRoute isAuthenticated={isAuthenticated}>
-                <News onLogout={handleLogout} />
+                <LatestNews />
               </ProtectedRoute>
             }
           />
-          <Route path="/latest-news" element={<LatestNews />} />
         </Routes>
       </BrowserRouter>
 

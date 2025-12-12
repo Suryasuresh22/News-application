@@ -8,24 +8,38 @@ const LatestNews = () => {
   const utteranceRef = useRef(null);
 
   useEffect(() => {
+    // Try fetching directly from NewsAPI first
     axios
-      .get("https://newsapi.org/v2/top-headlines?country=us&apiKey=31449b30b6f84dbfa3a9b6fc172e1262")
+      .get(
+        "https://newsapi.org/v2/top-headlines?country=us&apiKey="
+      )
       .then((res) => {
         if (Array.isArray(res.data)) {
-          setArticles(res.data);
+          // Unexpected shape: treat as array already
+          setArticles(res.data.slice(0, 10));
         } else if (res.data && Array.isArray(res.data.articles)) {
+          // Normal NewsAPI response
           setArticles(res.data.articles.slice(0, 10));
         } else {
-          axios.get("http://localhost:4000/api/news/general").then((res2) => {
-            setArticles(res2.data.slice(0, 10));
-          });
+          // Fallback to backend latest news
+          axios
+            .get("http://localhost:4000/api/latest-news")
+            .then((res2) => {
+              setArticles(
+                Array.isArray(res2.data) ? res2.data.slice(0, 10) : []
+              );
+            })
+            .catch(() => setArticles([]));
         }
       })
-      .catch((error) => {
-        console.error("Error fetching latest news:", error);
-        axios.get("http://localhost:4000/api/news/general").then((res2) => {
-          setArticles(res2.data.slice(0, 10));
-        });
+      .catch(() => {
+        // If NewsAPI fails, fallback to backend latest news
+        axios
+          .get("http://localhost:4000/api/latest-news")
+          .then((res2) => {
+            setArticles(Array.isArray(res2.data) ? res2.data.slice(0, 10) : []);
+          })
+          .catch(() => setArticles([]));
       });
   }, []);
 
@@ -65,12 +79,14 @@ const LatestNews = () => {
         <h2 className="text-center mb-4">Latest News</h2>
         <div className="row">
           {articles.length === 0 && (
-            <p className="text-center">No latest news articles are available at this time.</p>
+            <p className="text-center">
+              No latest news articles are available at this time.
+            </p>
           )}
           {articles.map((article, index) => (
-            <div 
-              className="col-md-6 col-lg-4 mb-4" 
-              key={index} 
+            <div
+              className="col-md-6 col-lg-4 mb-4"
+              key={index}
               style={{ cursor: "pointer" }}
               onClick={() => openModal(article)}
             >
@@ -86,7 +102,9 @@ const LatestNews = () => {
                 <div className="card-body">
                   <h5 className="card-title">{article.title}</h5>
                   <p className="card-text">
-                    {article.summary || article.description || "No description available."}
+                    {article.summary ||
+                      article.description ||
+                      "No description available."}
                   </p>
                 </div>
               </div>
@@ -95,22 +113,30 @@ const LatestNews = () => {
         </div>
 
         {selectedArticle && (
-          <div 
-            className="modal show" 
-            tabIndex="-1" 
-            role="dialog" 
-            style={{ display: "block", backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+          <div
+            className="modal show"
+            tabIndex="-1"
+            role="dialog"
+            style={{
+              display: "block",
+              backgroundColor: "rgba(0, 0, 0, 0.5)",
+            }}
             onClick={closeModal}
           >
-            <div 
-              className="modal-dialog modal-lg modal-dialog-centered" 
-              role="document" 
+            <div
+              className="modal-dialog modal-lg modal-dialog-centered"
+              role="document"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="modal-content">
                 <div className="modal-header">
                   <h5 className="modal-title">{selectedArticle.title}</h5>
-                  <button type="button" className="btn-close" aria-label="Close" onClick={closeModal}></button>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    aria-label="Close"
+                    onClick={closeModal}
+                  ></button>
                 </div>
                 <div className="modal-body">
                   {(selectedArticle.image || selectedArticle.urlToImage) && (
@@ -120,11 +146,15 @@ const LatestNews = () => {
                       className="img-fluid mb-3"
                     />
                   )}
-                  <p>{selectedArticle.content || selectedArticle.description || "No additional content available."}</p>
+                  <p>
+                    {selectedArticle.content ||
+                      selectedArticle.description ||
+                      "No additional content available."}
+                  </p>
                   {selectedArticle.url && (
-                    <a 
-                      href={selectedArticle.url} 
-                      target="_blank" 
+                    <a
+                      href={selectedArticle.url}
+                      target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-primary"
                     >
@@ -132,18 +162,18 @@ const LatestNews = () => {
                     </a>
                   )}
                   <div className="mt-3">
-                    <button 
-                      type="button" 
-                      className="btn btn-success me-2" 
-                      onClick={playSpeech} 
+                    <button
+                      type="button"
+                      className="btn btn-success me-2"
+                      onClick={playSpeech}
                       aria-label="Play Audio"
                     >
                       &#9658; Play
                     </button>
-                    <button 
-                      type="button" 
-                      className="btn btn-danger" 
-                      onClick={stopSpeech} 
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={stopSpeech}
                       aria-label="Stop Audio"
                     >
                       &#9632; Stop
@@ -151,13 +181,18 @@ const LatestNews = () => {
                   </div>
                 </div>
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-secondary" onClick={closeModal}>Close</button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={closeModal}
+                  >
+                    Close
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         )}
-
       </div>
     </section>
   );

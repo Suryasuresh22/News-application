@@ -37,9 +37,10 @@ const News = ({ onLogout }) => {
             margin: "0 auto 20px auto",
             padding: "8px 12px",
             fontSize: "16px",
-            borderRadius: "4px",
+            borderRadius: "20px",
             border: "1px solid #ccc",
             backgroundColor: "white",
+            boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)"
           }}
           aria-label="Search articles"
         />
@@ -78,7 +79,7 @@ const News = ({ onLogout }) => {
             ))}
         </div>
       </div>
-      <button
+      {/* <button
         onClick={() => {
           if (typeof onLogout === "function") {
             onLogout();
@@ -98,9 +99,27 @@ const News = ({ onLogout }) => {
         }}
       >
         Logout
-      </button>
+      </button> */}
     </section>
   );
 };
 
 export default News;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
